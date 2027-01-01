@@ -27,7 +27,7 @@ These are design bets, not medical claims. We keep the ones that help in real us
 
 | Kind | Example | On Today when | If not done |
 |---|---|---|---|
-| **Set days** | Lift Mon/Wed/Fri; stretches daily | It's one of its days | Recorded as missed; doesn't carry over |
+| **Every day** or **set days** | Brush teeth daily; lift Mon/Wed/Fri | It's one of its days | Recorded as missed; doesn't carry over |
 | **Times per week** | Strength 3x, not on lifting days | The target isn't met and it's a good day | Offered on another day until the week ends |
 | **Since last done** | Water filter, every 6 months | The interval has passed | Stays; the next one counts from the day it's done |
 | **One-off** | Call the dentist | Its day has come | Stays for 7 days, then returns to the backlog |

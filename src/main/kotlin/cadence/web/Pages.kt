@@ -726,6 +726,7 @@ fun itemFormPage(c: Snapshot, item: Item?, f: Fields, error: String?): String {
                 val kinds =
                     listOfNotNull(
                         ("ONE_OFF" to "Once").takeIf { item == null || item.rule is OneOff },
+                        "DAILY" to "Every day",
                         "SET_DAYS" to "On set days",
                         "PER_WEEK" to "Some number of times a week",
                         "SINCE_LAST" to "Some time after it was last done",

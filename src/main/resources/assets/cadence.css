@@ -116,6 +116,6 @@ fieldset label, .tick { display: inline-flex; align-items: center; gap: .5rem; }
 .kind { display: none; gap: 1rem; width: 100%; }
 .edit:has([value=SET_DAYS]:checked) .SET_DAYS, .edit:has([value=PER_WEEK]:checked) .PER_WEEK,
 .edit:has([value=SINCE_LAST]:checked) .SINCE_LAST, .edit:has([value=ONE_OFF]:checked) .ONE_OFF,
-.edit:has(:is([value=SET_DAYS], [value=PER_WEEK]):checked) .STREAK { display: grid; }
+.edit:has(:is([value=DAILY], [value=SET_DAYS], [value=PER_WEEK]):checked) .STREAK { display: grid; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

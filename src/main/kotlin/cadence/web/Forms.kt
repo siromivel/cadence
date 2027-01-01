@@ -16,6 +16,8 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.util.UUID
 
+private val EVERY_DAY = SetDays(DayOfWeek.entries.toSet())
+
 /** Something the person can put right; the message is shown to them. */
 class UserError(message: String) : RuntimeException(message)
 
@@ -64,7 +66,8 @@ fun fieldsOf(item: Item): Fields {
     val values =
         mutableMapOf(
             "name" to item.name,
-            "kind" to kindOf(rule),
+            // "Every day" is its own choice in the form, and all seven set days underneath.
+            "kind" to if (rule == EVERY_DAY) "DAILY" else kindOf(rule),
             "notes" to item.notes,
             "firstStep" to item.firstStep,
             "block" to item.block?.name.orEmpty(),
@@ -100,6 +103,7 @@ fun readDraft(f: Fields, old: Item?, today: LocalDate): ItemDraft {
     if (lastDone != null && lastDone > today) throw UserError("Last done can't be in the future.")
     val rule: Rule =
         when (f["kind"]) {
+            "DAILY" -> EVERY_DAY
             "SET_DAYS" -> {
                 val days = f.all("weekdays").mapNotNull { it.toIntOrNull() }.filter { it in 1..7 }
                 if (days.isEmpty()) throw UserError("Pick at least one day.")

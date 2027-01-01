@@ -171,6 +171,17 @@ class WebTest {
     }
 
     @Test
+    fun `a daily item comes up every day and stays daily when edited`() {
+        val item = add("name" to "Brush teeth", "kind" to "DAILY", "streak" to "on")
+        (4..11).forEach {
+            at(it)
+            assertTrue(hasDoneButton("/", item), "day $it")
+        }
+        assertTrue("Every day" in get(item))
+        assertTrue(Regex("""value="DAILY" checked""") in get("$item/edit"))
+    }
+
+    @Test
     fun `yesterday can be filled in, the future can't`() {
         val item = add("name" to "Lift", "kind" to "SET_DAYS", "weekdays" to "1", "streak" to "on")
         at(5)
