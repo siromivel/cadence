@@ -35,7 +35,8 @@ These are design bets, not medical claims. We keep the ones that help in real us
 Details:
 
 - **Times per week.** Weeks start on Monday, and a day counts once. An item can name another item to
-  avoid: a day is good if that other item is neither scheduled nor done on it. When the days left
+  avoid: a day is good if that other item is neither scheduled nor done on it. If the other item
+  has a weekly target too, it has no fixed days: both are offered, and doing it takes that day. When the days left
   equal the sessions left, every day is offered.
 - **Since last done.** Appears in Coming up before it's due (14 days by default). If nobody knows when
   it was last done, the app asks for a first due date.

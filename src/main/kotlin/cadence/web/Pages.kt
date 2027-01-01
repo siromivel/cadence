@@ -110,6 +110,11 @@ private fun UL.openRow(c: Snapshot, planner: Planner, item: Item) {
                             "${w.done} of ${w.target} this week"
                         }
                     },
+                    (rule as? PerWeek)
+                        ?.avoid
+                        ?.let { id -> c.items.find { it.id == id } }
+                        ?.takeIf { planner.isOpen(it, c.today) }
+                        ?.let { "Better on a day without ${it.name}" },
                     (rule as? OneOff)?.deadline?.let { "Deadline ${it.format(DAY)}" },
                     streakText(item, c.today),
                 )
@@ -763,7 +768,11 @@ fun itemFormPage(c: Snapshot, item: Item?, f: Fields, error: String?): String {
                 }
                 val others =
                     c.items.filter {
-                        it.rule is SetDays && it.id != item?.id && !it.archivedBy(c.today)
+                        val rule = it.rule
+                        val some = rule is PerWeek || rule is SetDays && rule.days.size < 7
+                        // One it already avoids stays listed, so saving can't drop it.
+                        (some && it.id != item?.id && !it.archivedBy(c.today)) ||
+                            it.id.toString() == f["avoid"]
                     }
                 choice(
                     "avoid",

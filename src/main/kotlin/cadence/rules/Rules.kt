@@ -75,7 +75,10 @@ class Planner(val items: List<Item>) {
         return WeekProgress(done, rule.target, if (good.size >= remaining) good else possible)
     }
 
-    /** Whether the item to avoid is done on [day], or scheduled for it. */
+    /**
+     * Whether the item to avoid is done on [day], or scheduled for it. One with a weekly target has
+     * no days of its own, so it only takes the days it's done on.
+     */
     private fun isTaken(avoid: UUID?, day: LocalDate): Boolean {
         val other = byId[avoid] ?: return false
         if (day in other.done) return true

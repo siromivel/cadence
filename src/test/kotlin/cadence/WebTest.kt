@@ -218,6 +218,32 @@ class WebTest {
     }
 
     @Test
+    fun `a weekly item can avoid another weekly item`() {
+        val lift = add("name" to "Lift", "kind" to "PER_WEEK", "target" to "3")
+        val daily = add("name" to "Teeth", "kind" to "DAILY")
+        val form = get("/items/new")
+        assertTrue("""value="${lift.substringAfterLast('/')}"""" in form)
+        assertFalse(daily.substringAfterLast('/') in form)
+        val hands =
+            add(
+                "name" to "Hands",
+                "kind" to "PER_WEEK",
+                "target" to "3",
+                "avoid" to lift.substringAfterLast('/'),
+            )
+        assertTrue("Better on a day without Lift" in get("/"))
+        assertTrue(hasDoneButton("/", hands))
+        ok("$lift/done", "back" to "/")
+        assertFalse(hasDoneButton("/", hands))
+        at(5)
+        assertTrue(hasDoneButton("/", hands))
+        // Friday, nothing done: three days left for three sessions, so lifting doesn't hide it.
+        at(8)
+        ok("$lift/done", "back" to "/")
+        assertTrue(hasDoneButton("/", hands))
+    }
+
+    @Test
     fun `a filter comes back after its interval`() {
         val item =
             add(
