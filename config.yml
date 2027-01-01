@@ -6,10 +6,8 @@ server:
       # There's no sign-in yet, so only this machine may connect.
       bindHost: ${CADENCE_BIND:-127.0.0.1}
       port: ${CADENCE_PORT:-8090}
-  adminConnectors:
-    - type: http
-      bindHost: 127.0.0.1
-      port: ${CADENCE_ADMIN_PORT:-8091}
+  # Dropwizard's admin port takes commands from any web page that can reach it, and isn't used here.
+  adminConnectors: []
   # URLs can't be logged by accident.
   requestLog:
     appenders: []

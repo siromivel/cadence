@@ -51,7 +51,6 @@ class WebTest {
                     CadenceApplication::class.java,
                     "config.yml",
                     ConfigOverride.config("server.applicationConnectors[0].port", "0"),
-                    ConfigOverride.config("server.adminConnectors[0].port", "0"),
                     ConfigOverride.config("database.url", postgres.jdbcUrl),
                     ConfigOverride.config("database.user", postgres.username),
                     ConfigOverride.config("database.password", postgres.password),
