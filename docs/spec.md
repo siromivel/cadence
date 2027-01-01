@@ -1,6 +1,6 @@
 # cadence: MVP spec
 
-Draft, 2027-01-01, for review.
+Reviewed 2027-01-01. Build steps 1 to 5 are done; step 6 is next.
 
 ## Purpose
 
@@ -30,7 +30,7 @@ These are design bets, not medical claims. We keep the ones that help in real us
 | **Set days** | Lift Mon/Wed/Fri; stretches daily | It's one of its days | Recorded as missed; doesn't carry over |
 | **Times per week** | Strength 3x, not on lifting days | The target isn't met and it's a good day | Offered on another day until the week ends |
 | **Since last done** | Water filter, every 6 months | The interval has passed | Stays; the next one counts from the day it's done |
-| **One-off** | Call the dentist | Its day has come | Stays for 7 days, then returns to the Inbox |
+| **One-off** | Call the dentist | Its day has come | Stays for 7 days, then returns to the backlog |
 
 Details:
 
@@ -39,13 +39,15 @@ Details:
   equal the sessions left, every day is offered.
 - **Since last done.** Appears in Coming up before it's due (14 days by default). If nobody knows when
   it was last done, the app asks for a first due date.
-- **One-off.** With no date it goes to the Inbox, not Today. It may also have a real deadline; one with
-  a deadline never returns to the Inbox by itself. An item that does return is marked as having come
-  back, so it isn't lost silently.
-- **Steps.** An item can have a list of steps, which are a guide. One tap completes the whole item.
+- **One-off.** With no date it waits in the backlog, not on Today. It may also have a real deadline,
+  which brings it to Today on that day and keeps it there. An item that returns to the backlog says so,
+  so it isn't lost silently. Ticking a step starts its 7 days again.
+- **Steps.** An item can have a list of steps. A one-off's are ticked one by one, and Today and the
+  backlog show the next one, so a project like "repair the window screen" always has a clear next move.
+  A routine's steps are only a guide: one tap completes the whole item.
 
 Every item can be edited, paused and archived. Changing a schedule applies from today and never
-rewrites history.
+rewrites history. A one-off can become a repeating item, but not the other way round.
 
 ## Screens
 
@@ -79,18 +81,29 @@ The same items, shown in one of two ways. A switch on the page changes it at any
 - The day ends at 03:00 by default, so finishing something after midnight still counts.
 
 **Comparing the two.** The app records which view was in use each day. After a few weeks of each,
-History shows the share of planned items completed under both. That's a hint, not proof: weeks differ,
+History shows the share of set-day items completed under both (the kind whose past plan is exact). That's a hint, not proof: weeks differ,
 and which one *feels* better counts as much.
 
 **Just one** suggests one item (the current block first) with its first step. Done or "another" moves on.
 
 ### Others
 
-- **Week:** weekly targets ("2 of 3, Sat or Sun left") and Coming up.
-- **Inbox:** captured items without a date.
+- **Week:** weekly targets ("1 left, good days: Sat, Sun"), Coming up, and backlog items to reconsider.
+- **Backlog:** see below.
 - **Items:** add, edit, pause, archive.
 - **Goals:** see below.
 - **History:** for each item, what was done and when, as "10 of the last 12".
+
+## Backlog
+
+For one-offs that won't happen this week or next, but shouldn't be forgotten. Nothing in it is late.
+
+- New thoughts land at the top, under Just captured, until someone decides: do today, keep or drop.
+  One list instead of a separate inbox means one less place to check.
+- An item can have a rough size: quick, about an hour, or half a day or more.
+- **Pick one for me** offers a single item that fits the time available, the longest-waiting first.
+  Today suggests it once everything planned is done.
+- Week asks about up to three items nobody has looked at for two weeks. Keeping one is a fine answer.
 
 ## Goals
 
@@ -124,14 +137,14 @@ be tested exhaustively. Pages and a later JSON or MCP interface call the same se
 
 ## Data
 
-- `item`: name, kind, block, goal, first step, streak on/off, archived
-- `schedule`: an item's rule, with the date it applies from
+- `item`: name, notes, block, size, goal, first step, streak on/off, last reviewed, archived
+- `schedule`: an item's kind and rule, with the date it applies from
 - `step`: an item's steps, in order
 - `completion`: item, the day it counts for, when it was logged
 - `skip`: item and day, for "not today"
 - `pause`: item, from, until
 - `goal`: name, why, state
-- `day`: date and the view used
+- `day_view`: date and the view used
 - `settings`: time zone, end of day, blocks
 
 What's due is calculated from these and never stored. IDs are UUIDv7, so an offline app can create
@@ -146,13 +159,13 @@ any other device: a sign-in, and nightly database backups.**
 ## Build order
 
 1. Project skeleton, schema, and the schedule and streak rules with tests
-2. Capture, Inbox and Items
+2. Capture, Backlog and Items
 3. Today: list, blocks, done/undo/yesterday/not today
 4. Week, History, streaks
 5. Goals and Just one
 6. Sign-in, backups, deploy
 
-It can be used locally from step 3, and real use should shape what follows.
+Steps 1 to 5 run locally now, and real use should shape what follows.
 
 ## Not in the MVP
 

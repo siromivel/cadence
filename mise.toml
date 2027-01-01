@@ -1,0 +1,23 @@
+[tools]
+java = "temurin-21"
+
+[tasks.db]
+description = "Start Postgres on :5434"
+run = "docker compose up -d --wait"
+
+[tasks.dev]
+description = "Run cadence at http://localhost:8090"
+depends = ["db"]
+run = "./gradlew run"
+
+[tasks.check]
+description = "Compile, test and check formatting (needs Docker)"
+run = "./gradlew check"
+
+[tasks.format]
+description = "Format the Kotlin"
+run = "./gradlew spotlessApply"
+
+[tasks.backup]
+description = "Dump the local database to data/"
+run = "mkdir -p data && docker compose exec -T db pg_dump -U cadence -Fc cadence > data/cadence-$(date +%Y%m%d-%H%M%S).dump"

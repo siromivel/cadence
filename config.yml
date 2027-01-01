@@ -1,0 +1,33 @@
+# Every setting has a default for local development, and can be set with a CADENCE_* variable.
+
+server:
+  applicationConnectors:
+    - type: http
+      # There's no sign-in yet, so only this machine may connect.
+      bindHost: ${CADENCE_BIND:-127.0.0.1}
+      port: ${CADENCE_PORT:-8090}
+  adminConnectors:
+    - type: http
+      bindHost: 127.0.0.1
+      port: ${CADENCE_ADMIN_PORT:-8091}
+  # URLs can't be logged by accident.
+  requestLog:
+    appenders: []
+
+database:
+  driverClass: org.postgresql.Driver
+  url: ${CADENCE_DB_URL:-jdbc:postgresql://localhost:5434/cadence}
+  user: ${CADENCE_DB_USER:-cadence}
+  password: ${CADENCE_DB_PASSWORD:-cadence}
+  maxSize: 8
+  minSize: 1
+  initialSize: 1
+
+# Names the browser may use to reach the app; other Host headers are refused.
+allowedHosts: ${CADENCE_ALLOWED_HOSTS:-localhost,127.0.0.1}
+
+logging:
+  level: WARN
+  loggers:
+    cadence: INFO
+    org.eclipse.jetty.server.Server: INFO

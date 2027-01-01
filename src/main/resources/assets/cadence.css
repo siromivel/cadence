@@ -1,0 +1,121 @@
+/* Calm on purpose: one accent, no red, nothing that says "late". */
+:root {
+  --bg: #f7f6f2; --card: #fff; --text: #23302d; --soft: #5b6966; --line: #dcdfd8;
+  --accent: #17695b; --on-accent: #fff; --tint: #e2efeb;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151a19; --card: #1e2523; --text: #e6ebe8; --soft: #a0ada9; --line: #33403c;
+    --accent: #7accba; --on-accent: #10201c; --tint: #24352f;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 44rem; padding: 0 1rem 4rem; background: var(--bg); color: var(--text);
+  font: 1.0625rem/1.5 system-ui, sans-serif; }
+h1 { font-size: 1.6rem; line-height: 1.25; margin: 1.5rem 0 .75rem; overflow-wrap: anywhere; }
+h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+a { color: var(--accent); }
+small { color: var(--soft); font-size: .875rem; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+nav { display: flex; flex-wrap: wrap; gap: .1rem; margin: .6rem -.6rem; }
+nav a { padding: .4rem .6rem; border-radius: .5rem; color: var(--soft); text-decoration: none; }
+nav a[aria-current] { color: var(--text); background: var(--tint); font-weight: 600; }
+
+button, .button { display: inline-block; font: inherit; font-weight: 600; padding: .5rem .9rem; border: 1px solid transparent;
+  border-radius: .6rem; background: var(--accent); color: var(--on-accent); cursor: pointer; text-decoration: none; }
+button.quiet, .button.quiet { background: transparent; color: var(--text); border-color: var(--line); font-weight: 400; }
+button.quiet:hover, .button.quiet:hover { background: var(--tint); }
+input:not([type=radio], [type=checkbox]), select, textarea { font: inherit; color: inherit; background: var(--card);
+  border: 1px solid var(--line); border-radius: .6rem; padding: .5rem .7rem; max-width: 100%; }
+input[type=radio], input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); margin: 0; }
+
+.capture { display: flex; flex-wrap: wrap; gap: .5rem; }
+.capture input { flex: 1 1 14rem; min-width: 0; }
+
+.title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; margin: 1.5rem 0 .75rem; }
+.title h1 { margin: 0; }
+.switch { display: flex; flex-wrap: wrap; gap: .25rem; }
+.switch button, .switch a { padding: .3rem .8rem; border-radius: .6rem; background: transparent; color: var(--soft);
+  font-weight: 400; border: 1px solid transparent; text-decoration: none; }
+.switch [aria-pressed=true], .switch [aria-current] { background: var(--tint); color: var(--text); font-weight: 600; }
+
+.rows { list-style: none; margin: 0; padding: 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .7rem .8rem; margin-bottom: .5rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: .8rem; }
+.row form { margin: 0; }
+.what { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
+.what a { color: inherit; text-decoration: none; }
+.what a:hover { text-decoration: underline; }
+.what small { display: block; }
+.row > form:first-child { display: flex; }
+.row:has(.check) { flex-wrap: nowrap; }
+
+@media (max-width: 34rem) { .row:has(.action + .action) .what { flex-basis: 100%; } }
+
+.check { width: 2rem; height: 2rem; padding: 0; border-radius: 50%; border: 2px solid var(--accent); background: transparent;
+  color: var(--on-accent); line-height: 1; transition: background .12s, transform .12s; flex: none; }
+.check::after { content: "✓"; opacity: 0; }
+.check:hover { background: var(--tint); }
+/* Filled the moment it's pressed, before the server answers. */
+.check.checked, .htmx-request > .check { background: var(--accent); }
+.check.checked::after, .htmx-request > .check::after { opacity: 1; }
+.htmx-request > .check:not(.checked) { transform: scale(1.15); }
+.done .what, .ticked .what { color: var(--soft); }
+
+.more { position: relative; }
+.more summary { list-style: none; cursor: pointer; padding: .2rem .6rem; border-radius: .5rem; color: var(--soft); }
+.more summary::-webkit-details-marker { display: none; }
+.more > div { position: absolute; right: 0; z-index: 1; width: max-content; display: grid; gap: .25rem; padding: .5rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: .8rem; box-shadow: 0 6px 20px #0003; }
+.more > div :is(button, a) { width: 100%; text-align: left; border: 0; padding: .5rem .8rem; color: var(--text); text-decoration: none; }
+
+.lane { margin-bottom: .5rem; }
+.lane > summary { display: flex; align-items: center; gap: .6rem; padding: .6rem .2rem; cursor: pointer; }
+.lane > summary::before { content: "▸"; color: var(--soft); }
+.lane[open] > summary::before { content: "▾"; }
+.lane .name { font-weight: 600; }
+.lane .count { margin-left: auto; color: var(--soft); }
+.now { font-size: .8rem; padding: .05rem .5rem; border-radius: 1rem; background: var(--accent); color: var(--on-accent); }
+
+.one { text-align: center; padding: 2rem 1rem; margin-top: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 1rem; }
+.one .buttons { justify-content: center; }
+.start { font-size: 1.15rem; }
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1rem 0; }
+.action { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0; }
+.buttons .action, .manage .action { flex-direction: row-reverse; }
+
+.dots { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
+.dot { width: .7rem; height: .7rem; border-radius: 50%; border: 2px solid var(--accent); }
+.dot.full { background: var(--accent); }
+
+.note { padding: .6rem .9rem; border-radius: .6rem; background: var(--tint); }
+.empty, .foot, .why { color: var(--soft); }
+.notes { white-space: pre-wrap; }
+.foot { margin-top: 2rem; }
+.aside { margin-top: 1.5rem; }
+.aside > summary { cursor: pointer; color: var(--soft); margin-bottom: .5rem; }
+.manage { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+
+.edit { display: grid; gap: 1rem; justify-items: start; }
+.field { display: grid; gap: .25rem; width: 100%; }
+.field > span, legend { font-weight: 600; padding: 0; }
+.field > :is(input[type=text], textarea) { width: 100%; }
+.field > :is(input, select) { justify-self: start; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; }
+.kinds { flex-direction: column; }
+fieldset label, .tick { display: inline-flex; align-items: center; gap: .5rem; }
+
+/* A one-column grid inside <details>, whose own display can't be grid everywhere. */
+.extras { width: 100%; }
+.extras summary { cursor: pointer; color: var(--soft); }
+.extras > div { display: grid; gap: 1rem; margin-top: 1rem; }
+
+/* The form shows only what the chosen kind needs. */
+.kind { display: none; gap: 1rem; width: 100%; }
+.edit:has([value=SET_DAYS]:checked) .SET_DAYS, .edit:has([value=PER_WEEK]:checked) .PER_WEEK,
+.edit:has([value=SINCE_LAST]:checked) .SINCE_LAST, .edit:has([value=ONE_OFF]:checked) .ONE_OFF,
+.edit:has(:is([value=SET_DAYS], [value=PER_WEEK]):checked) .STREAK { display: grid; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

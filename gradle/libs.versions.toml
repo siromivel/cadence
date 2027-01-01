@@ -1,0 +1,34 @@
+[versions]
+dropwizard = "5.0.2"
+flyway = "13.12.1"
+junit = "6.1.3"
+kotlin = "2.4.21"
+kotlinx-html = "0.12.0"
+ktfmt = "0.64"
+postgresql = "42.7.14"
+spotless = "8.11.0"
+testcontainers = "2.0.5"
+
+[libraries]
+# Dropwizard's BOMs also set Jackson's and JDBI's versions.
+dropwizard-bom = { module = "io.dropwizard:dropwizard-bom", version.ref = "dropwizard" }
+dropwizard-dependencies = { module = "io.dropwizard:dropwizard-dependencies", version.ref = "dropwizard" }
+dropwizard-core = { module = "io.dropwizard:dropwizard-core" }
+dropwizard-assets = { module = "io.dropwizard:dropwizard-assets" }
+dropwizard-jdbi3 = { module = "io.dropwizard:dropwizard-jdbi3" }
+dropwizard-testing = { module = "io.dropwizard:dropwizard-testing" }
+jackson-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin" }
+jdbi-kotlin = { module = "org.jdbi:jdbi3-kotlin" }
+jdbi-postgres = { module = "org.jdbi:jdbi3-postgres" }
+flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
+flyway-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+kotlinx-html = { module = "org.jetbrains.kotlinx:kotlinx-html-jvm", version.ref = "kotlinx-html" }
+postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
+testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql", version.ref = "testcontainers" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
