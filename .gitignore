@@ -1,0 +1,12 @@
+.gradle/
+.kotlin/
+build/
+.env
+mise.local.toml
+.claude/*
+!.claude/settings.json
+.DS_Store
+# Real items and history belong in the database, never here.
+*.dump
+*.sql.gz
+/data/
