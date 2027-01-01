@@ -80,7 +80,6 @@ fun fieldsOf(item: Item): Fields {
         is SetDays -> {}
         is PerWeek -> {
             values["target"] = rule.target.toString()
-            values["avoid"] = rule.avoid?.toString().orEmpty()
         }
         is SinceLast -> {
             values["every"] = rule.every.toString()
@@ -93,7 +92,8 @@ fun fieldsOf(item: Item): Fields {
         }
     }
     val days = (rule as? SetDays)?.days.orEmpty().map { it.value.toString() }
-    return Fields(values.mapValues { listOf(it.value) } + ("weekdays" to days))
+    val avoid = (rule as? PerWeek)?.avoid.orEmpty().map { it.toString() }
+    return Fields(values.mapValues { listOf(it.value) } + ("weekdays" to days) + ("avoid" to avoid))
 }
 
 /** Reads the item form. [old] is the item being edited. */
@@ -112,7 +112,7 @@ fun readDraft(f: Fields, old: Item?, today: LocalDate): ItemDraft {
             "PER_WEEK" ->
                 PerWeek(
                     f.number("target", 1..7, "Times per week is a number from 1 to 7."),
-                    f.uuid("avoid").takeIf { it != old?.id },
+                    f.all("avoid").map(::parseId).toSet() - setOfNotNull(old?.id),
                 )
             "SINCE_LAST" ->
                 SinceLast(

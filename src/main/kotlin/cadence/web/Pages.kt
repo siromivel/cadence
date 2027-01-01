@@ -111,10 +111,13 @@ private fun UL.openRow(c: Snapshot, planner: Planner, item: Item) {
                         }
                     },
                     (rule as? PerWeek)
-                        ?.avoid
-                        ?.let { id -> c.items.find { it.id == id } }
-                        ?.takeIf { planner.isOpen(it, c.today) }
-                        ?.let { "Better on a day without ${it.name}" },
+                        ?.let { r ->
+                            c.items.filter { it.id in r.avoid && planner.isOpen(it, c.today) }
+                        }
+                        ?.takeIf { it.isNotEmpty() }
+                        ?.let {
+                            "Better on a day without " + it.joinToString(" or ") { o -> o.name }
+                        },
                     (rule as? OneOff)?.deadline?.let { "Deadline ${it.format(DAY)}" },
                     streakText(item, c.today),
                 )
@@ -772,14 +775,24 @@ fun itemFormPage(c: Snapshot, item: Item?, f: Fields, error: String?): String {
                         val some = rule is PerWeek || rule is SetDays && rule.days.size < 7
                         // One it already avoids stays listed, so saving can't drop it.
                         (some && it.id != item?.id && !it.archivedBy(c.today)) ||
-                            it.id.toString() == f["avoid"]
+                            it.id.toString() in f.all("avoid")
                     }
-                choice(
-                    "avoid",
-                    "Better on days without",
-                    f,
-                    listOf("" to "Any day is fine") + others.map { it.id.toString() to it.name },
-                )
+                if (others.isNotEmpty()) {
+                    fieldSet {
+                        legend { +"Better on days without" }
+                        others
+                            .sortedBy { it.name.lowercase() }
+                            .forEach {
+                                label {
+                                    input(InputType.checkBox, name = "avoid") {
+                                        value = it.id.toString()
+                                        checked = value in f.all("avoid")
+                                    }
+                                    +it.name
+                                }
+                            }
+                    }
+                }
             }
             div("kind SINCE_LAST") {
                 field("every", "Every", f, InputType.number) {

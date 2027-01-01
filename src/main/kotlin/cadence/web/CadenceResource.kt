@@ -188,9 +188,9 @@ class CadenceResource(private val store: Store, private val clock: Clock) {
         if (draft.goalId != null && goals.none { it.id == draft.goalId }) {
             throw UserError("That goal doesn't exist.")
         }
-        val avoid = (draft.rule as? cadence.rules.PerWeek)?.avoid
-        if (avoid != null && items.none { it.id == avoid }) {
-            throw UserError("The item to avoid doesn't exist.")
+        val avoid = (draft.rule as? cadence.rules.PerWeek)?.avoid.orEmpty()
+        if (!items.map { it.id }.containsAll(avoid)) {
+            throw UserError("One of the items to avoid doesn't exist any more.")
         }
     }
 

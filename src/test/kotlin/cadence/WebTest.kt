@@ -244,6 +244,25 @@ class WebTest {
     }
 
     @Test
+    fun `a weekly item can avoid several others, and editing changes them`() {
+        val (lift, climb) =
+            listOf("Lift", "Climb").map { add("name" to it, "kind" to "PER_WEEK", "target" to "2") }
+        val (liftId, climbId) = listOf(lift, climb).map { it.substringAfterLast('/') }
+        val fields = arrayOf("name" to "Hands", "kind" to "PER_WEEK", "target" to "2")
+        val hands = add(*fields, "avoid" to liftId, "avoid" to climbId)
+        assertTrue("Better on a day without Lift or Climb" in get("/"))
+        ok("$climb/done", "back" to "/")
+        assertFalse(hasDoneButton("/", hands))
+        val ticked = Regex("""name="avoid" value="[^"]+" checked""")
+        assertEquals(2, ticked.findAll(get("$hands/edit")).count())
+        ok(hands, *fields, "avoid" to liftId)
+        assertTrue(hasDoneButton("/", hands))
+        ok("$lift/archive")
+        ok("$lift/delete")
+        assertTrue(hasDoneButton("/", hands))
+    }
+
+    @Test
     fun `a filter comes back after its interval`() {
         val item =
             add(

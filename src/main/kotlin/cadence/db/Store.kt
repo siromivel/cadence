@@ -93,7 +93,13 @@ class Store(private val jdbi: Jdbi) {
 
     fun items(): List<Item> = tx { h ->
         val rules =
-            h.byItem("SELECT * FROM schedule ORDER BY from_day") {
+            h.byItem(
+                """
+                SELECT *, ARRAY(SELECT avoid_id FROM schedule_avoid a
+                    WHERE a.item_id = s.item_id AND a.from_day = s.from_day) AS avoid
+                FROM schedule s ORDER BY from_day
+                """
+            ) {
                 DatedRule(it.day("from_day")!!, it.rule())
             }
         val steps =
@@ -307,9 +313,9 @@ private fun Handle.writeRule(id: UUID, from: LocalDate, rule: Rule) {
     execute("DELETE FROM schedule WHERE item_id = ? AND from_day = ?", id, from)
     createUpdate(
             """
-            INSERT INTO schedule (item_id, from_day, kind, weekdays, target, avoid_id, every, unit,
+            INSERT INTO schedule (item_id, from_day, kind, weekdays, target, every, unit,
                 first_due, do_on, deadline)
-            VALUES (:id, :from, :kind, :weekdays, :target, :avoid, :every, :unit,
+            VALUES (:id, :from, :kind, :weekdays, :target, :every, :unit,
                 :firstDue, :doOn, :deadline)
             """
         )
@@ -322,13 +328,15 @@ private fun Handle.writeRule(id: UUID, from: LocalDate, rule: Rule) {
             (rule as? SetDays)?.days?.map { it.value.toShort() },
         )
         .bind("target", (rule as? PerWeek)?.target)
-        .bind("avoid", (rule as? PerWeek)?.avoid)
         .bind("every", (rule as? SinceLast)?.every)
         .bind("unit", (rule as? SinceLast)?.unit?.name)
         .bind("firstDue", (rule as? SinceLast)?.firstDue)
         .bind("doOn", (rule as? OneOff)?.doOn)
         .bind("deadline", (rule as? OneOff)?.deadline)
         .execute()
+    (rule as? PerWeek)?.avoid?.forEach {
+        execute("INSERT INTO schedule_avoid VALUES (?, ?, ?)", id, from, it)
+    }
 }
 
 /** Replaces the steps, keeping the tick on each one whose text is unchanged. */
@@ -364,7 +372,11 @@ private fun ResultSet.rule(): Rule =
                     .map { DayOfWeek.of((it as Number).toInt()) }
                     .toSet()
             )
-        "PER_WEEK" -> PerWeek(getInt("target"), uuid("avoid_id"))
+        "PER_WEEK" ->
+            PerWeek(
+                getInt("target"),
+                (getArray("avoid").array as Array<*>).map { it as UUID }.toSet(),
+            )
         "SINCE_LAST" ->
             SinceLast(getInt("every"), IntervalUnit.valueOf(getString("unit")), day("first_due")!!)
         "ONE_OFF" -> OneOff(day("do_on"), day("deadline"))

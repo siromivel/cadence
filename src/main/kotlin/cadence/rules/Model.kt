@@ -12,8 +12,8 @@ sealed interface Rule
 /** On these weekdays. A missed day is gone. */
 data class SetDays(val days: Set<DayOfWeek>) : Rule
 
-/** Some number of days a week, preferably not the ones that have [avoid] on them. */
-data class PerWeek(val target: Int, val avoid: UUID? = null) : Rule
+/** Some number of days a week, preferably not the ones with any of [avoid] on them. */
+data class PerWeek(val target: Int, val avoid: Set<UUID> = emptySet()) : Rule
 
 /** An interval after it was last done, or on [firstDue] if it never was. */
 data class SinceLast(val every: Int, val unit: IntervalUnit, val firstDue: LocalDate) : Rule

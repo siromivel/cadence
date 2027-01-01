@@ -82,7 +82,7 @@ class DueTest {
     @Test
     fun `a weekly item avoids the other item's days`() {
         val lift = item(MWF)
-        assertEquals(listOf(5, 7, 9, 10), openDays(item(PerWeek(2, lift.id)), 4..10, lift))
+        assertEquals(listOf(5, 7, 9, 10), openDays(item(PerWeek(2, setOf(lift.id))), 4..10, lift))
     }
 
     @Test
@@ -94,13 +94,27 @@ class DueTest {
     fun `a weekly item is offered on any day once the good ones can't reach the target`() {
         val lift = item(MWF)
         // Nothing done by Friday: three days left for three sessions, so Friday counts too.
-        assertEquals(listOf(5, 7, 8, 9, 10), openDays(item(PerWeek(3, lift.id)), 4..10, lift))
+        assertEquals(
+            listOf(5, 7, 8, 9, 10),
+            openDays(item(PerWeek(3, setOf(lift.id))), 4..10, lift),
+        )
     }
 
     @Test
     fun `lifting on another day takes that day, and a skipped lift frees its own`() {
         val lift = item(MWF, done = setOf(5)).copy(skipped = setOf(jan(6)))
-        assertEquals(listOf(6, 7, 9, 10), openDays(item(PerWeek(2, lift.id)), 4..10, lift))
+        assertEquals(listOf(6, 7, 9, 10), openDays(item(PerWeek(2, setOf(lift.id))), 4..10, lift))
+    }
+
+    @Test
+    fun `a weekly item can avoid several others`() {
+        val lift = item(MWF)
+        val climb = item(SetDays(setOf(SATURDAY)))
+        val avoid = setOf(lift.id, climb.id)
+        assertEquals(listOf(5, 7, 10), openDays(item(PerWeek(1, avoid)), 4..10, lift, climb))
+        // Three sessions don't fit after Tuesday, so from then on any day will do.
+        val three = item(PerWeek(3, avoid))
+        assertEquals(listOf(5, 6, 7, 8, 9, 10), openDays(three, 4..10, lift, climb))
     }
 
     @Test
